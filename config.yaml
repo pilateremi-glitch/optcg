@@ -1,0 +1,67 @@
+# ═══════════════ RESTOCK WATCHER TCG — CONFIG ═══════════════
+# Alerte si : produit scellé EN STOCK et prix <= prix_ref × (1 + tolérance)
+
+tolerance_pourcent: 15        # "légèrement plus cher" : +15 % max au-dessus du retail
+
+# Mots utilisés pour la recherche sur les boutiques WooCommerce
+mots_recherche: ["pokemon", "one piece"]
+
+# Titres ignorés (gradées, accessoires, cartes à l'unité, versions asiatiques au prix différent)
+exclure:
+  - '\b(psa|pca|cgc|bgs|collect aura)\b'
+  - 'grad[ée]'
+  - '\b(sleeves?|prot[èe]ge[- ]cartes?|classeur|portfolio|binder|playmat|tapis|deck ?box|toploader)\b'
+  - '\b(figurine|peluche|plush|t-shirt|poster)\b'
+  - '\b(vide|empty|lot de cartes|cartes? (seule|à l.unit[ée]))\b'
+  - '\b(japonais|japanese|jap|jp|chinois|chinese|cn|cor[ée]en|korean|kr|tha[iï])\b'
+
+# ─── Prix retail de référence (ESTIMATIONS FR — ajuste-les à ta connaissance du marché) ───
+# L'ordre compte : la 1re règle qui correspond au titre gagne.
+jeux:
+  pokemon:
+    detecter: 'pok[ée]mon'
+    categories:
+      - {nom: "Display 36 boosters", motif: 'display|booster box|bo[iî]te de (36 )?boosters|36 boosters', prix_ref: 216}
+      - {nom: "Demi-display 18",     motif: 'demi[- ]display|half', prix_ref: 108}
+      - {nom: "ETB",                 motif: '\betb\b|elite trainer|dresseur d.[ée]lite', prix_ref: 60}
+      - {nom: "Ultra Premium (UPC)", motif: 'ultra[- ]premium|\bupc\b', prix_ref: 130}
+      - {nom: "Booster bundle 6",    motif: 'bundle|6 boosters|lot de 6', prix_ref: 36}
+      - {nom: "Coffret premium",     motif: 'premium', prix_ref: 50}
+      - {nom: "Tripack",             motif: 'tri[- ]?pack|3 boosters', prix_ref: 18}
+      - {nom: "Mini tin",            motif: 'mini[- ]?(tin|bo[iî]te)', prix_ref: 11}
+      - {nom: "Pokébox / Tin",       motif: 'pok[ée] ?box|\btin\b', prix_ref: 25}
+      - {nom: "Coffret / Collection",motif: 'coffret|collection|\bbox\b', prix_ref: 35}
+      - {nom: "Deck",                motif: 'deck|starter', prix_ref: 15}
+      - {nom: "Booster / Blister",   motif: 'booster|blister', prix_ref: 6.5}
+  onepiece:
+    detecter: 'one ?piece'
+    categories:
+      - {nom: "Display 24 boosters", motif: 'display|booster box|bo[iî]te de (24 )?boosters|24 boosters', prix_ref: 132}
+      - {nom: "Double pack",         motif: 'double[- ]?pack', prix_ref: 15}
+      - {nom: "Starter deck",        motif: 'starter|\bst-?\d+|deck', prix_ref: 14}
+      - {nom: "Premium / Gift",      motif: 'premium|gift|coffret|collection|\bbox\b', prix_ref: 40}
+      - {nom: "Booster",             motif: 'booster|\bop-?\d+|\beb-?\d+|\bprb-?\d+', prix_ref: 5.5}
+
+# ─── Boutiques ───
+# type: auto (détecte Shopify puis WooCommerce) | shopify | woocommerce | page
+# "page" = liste d'URLs (produit ou catégorie) lues via les données schema.org de la page
+# collections: (Shopify, optionnel) limite le scan à certaines collections → plus rapide
+boutiques:
+  # Boutiques TCG spécialisées (FR / BE / LU)
+  - {nom: "La Maison du TCG", url: "https://lamaisondutcg.com", type: auto}
+  - {nom: "LorenZone",        url: "https://lorenzone.fr",      type: auto}
+  - {nom: "Shop TCG",         url: "https://shop-tcg.fr",       type: auto}
+  - {nom: "Blazing Tail",     url: "https://www.blazingtail.fr", type: page,
+     urls: ["https://www.blazingtail.fr/scelles-pokemon", "https://www.blazingtail.fr/1319-etb-pokemon"]}
+  - {nom: "Play-In",          url: "https://www.play-in.com",   type: page,
+     urls: ["https://www.play-in.com/fr/categorie/193/display-pokemon-francais"]}
+  - {nom: "Ludum",            url: "https://www.ludum.fr",      type: page,
+     urls: ["https://www.ludum.fr/5890-pokemon"]}
+
+  # ➕ Ajoute ici d'autres boutiques (une ligne chacune), ex :
+  # - {nom: "Ma boutique BE", url: "https://exemple.be", type: auto}
+
+  # Grandes enseignes : mets l'URL EXACTE d'une fiche produit à suivre.
+  # ⚠️ Fnac, Amazon, Leclerc, Cultura… bloquent souvent les robots : le script
+  # les signale « bloqué » et passe à la suite (pas de contournement).
+  # - {nom: "Fnac", type: page, urls: ["https://www.fnac.com/a12345678/..."]}
